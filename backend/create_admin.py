@@ -20,7 +20,7 @@ db = client[os.environ['DB_NAME']]
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 async def create_admin_user():
-    admin_email = "admin@ritualos.com"
+    admin_email = "awsravi2020@gmail.com"
     admin_password = "admin123"
     
     existing = await db.users.find_one({"email": admin_email})
