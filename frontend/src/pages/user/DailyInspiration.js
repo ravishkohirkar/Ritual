@@ -120,14 +120,17 @@ const DailyInspiration = () => {
               <CardHeader>
                 <CardTitle className="font-serif text-2xl flex items-center gap-2">
                   <Sparkles className="h-6 w-6 text-accent-foreground" />
-                  Quote of the Day
+                  Wisdom of the Day
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-xl md:text-2xl leading-relaxed font-serif italic text-foreground">
                   "{quote.text}"
                 </p>
-                <p className="text-muted-foreground text-right">— {quote.author}</p>
+                <div className="text-muted-foreground text-right space-y-1">
+                  <p className="font-medium">— {quote.author}</p>
+                  <p className="text-sm">from {quote.source}</p>
+                </div>
               </CardContent>
             </Card>
           )}
@@ -136,7 +139,15 @@ const DailyInspiration = () => {
           {story && (
             <Card className="rounded-2xl" data-testid="daily-story-card">
               <CardHeader>
-                <CardTitle className="font-serif text-2xl">{story.title}</CardTitle>
+                <div className="flex items-start justify-between">
+                  <div>
+                    <CardTitle className="font-serif text-2xl mb-2">{story.title}</CardTitle>
+                    <p className="text-sm text-muted-foreground flex items-center gap-2">
+                      <BookOpen className="h-4 w-4" />
+                      from {story.source}
+                    </p>
+                  </div>
+                </div>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="prose max-w-none">
@@ -148,7 +159,7 @@ const DailyInspiration = () => {
                 </div>
                 
                 <div className="bg-accent/10 rounded-xl p-6 border border-accent/20">
-                  <h3 className="font-serif text-lg mb-2 text-accent-foreground">The Moral:</h3>
+                  <h3 className="font-serif text-lg mb-2 text-accent-foreground">The Teaching:</h3>
                   <p className="leading-relaxed text-foreground">{story.moral}</p>
                 </div>
               </CardContent>
