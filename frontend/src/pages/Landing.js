@@ -156,7 +156,7 @@ const Landing = () => {
             Ready to reshape who you're becoming?
           </h2>
           <p className="text-xl text-stone-300">
-            Join thousands using RitualOS for emotional transformation.
+            Join thousands using Ritual for emotional transformation.
           </p>
           <Link to="/signup">
             <Button 
