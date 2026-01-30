@@ -174,10 +174,17 @@ async def get_admin_user(user: Dict = Depends(get_current_user)) -> Dict:
 
 # AI Agent functions
 async def generate_ritual_with_ai(prompt: str, context: Dict = None) -> str:
+    """Generate ritual with AI (mock version - user needs to provide OpenAI API key)"""
     try:
-        messages = [
-            {"role": "system", "content": """You are a multi-agent ritual architect for RitualOS. Your role is to design meaningful personal rituals that create transformation. 
-            
+        # Check if user has provided their own OpenAI API key
+        user_api_key = os.environ.get('USER_OPENAI_API_KEY')
+        
+        if user_api_key and user_api_key != 'your-openai-api-key-here':
+            # Use real OpenAI API
+            client = AsyncOpenAI(api_key=user_api_key)
+            messages = [
+                {"role": "system", "content": """You are a multi-agent ritual architect for RitualOS. Your role is to design meaningful personal rituals that create transformation. 
+                
 You operate with these principles:
 - Identity shifts, not just tasks
 - Emotional resonance, not just productivity  
@@ -197,22 +204,81 @@ Ritual structure:
 - Duration
 - When to use
 - Steps (2-7 concrete steps)"""},
-            {"role": "user", "content": prompt}
-        ]
-        
-        if context:
-            messages[1]["content"] += f"\n\nContext: {context}"
-        
-        response = await openai_client.chat.completions.create(
-            model="gpt-4o-mini",
-            messages=messages,
-            max_tokens=1000,
-            temperature=0.8
-        )
-        
-        return response.choices[0].message.content
+                {"role": "user", "content": prompt}
+            ]
+            
+            if context:
+                messages[1]["content"] += f"\n\nContext: {context}"
+            
+            response = await client.chat.completions.create(
+                model="gpt-4o-mini",
+                messages=messages,
+                max_tokens=1000,
+                temperature=0.8
+            )
+            
+            return response.choices[0].message.content
+        else:
+            # Mock response for demo purposes
+            if "anxiety" in prompt.lower() or "anxious" in prompt.lower():
+                return """Name: Anxiety Reset Breath
+Intention: To calm your nervous system and ground yourself in the present moment
+Duration: 3 minutes
+When to use: When feeling anxious, overwhelmed, or your thoughts are racing
+
+Steps:
+1. Find a comfortable seated position and close your eyes
+2. Place one hand on your chest and one on your belly
+3. Breathe in slowly through your nose for 4 counts, feeling your belly expand
+4. Hold your breath gently for 4 counts
+5. Exhale slowly through your mouth for 6 counts, releasing all tension
+6. Repeat this cycle 5-10 times, focusing only on your breath"""
+            
+            elif "stress" in prompt.lower():
+                return """Name: Stress Release Flow
+Intention: To release physical and mental tension stored in your body
+Duration: 5 minutes
+When to use: After a stressful day or when you feel tension building up
+
+Steps:
+1. Stand with feet hip-width apart and take three deep breaths
+2. Roll your shoulders back 5 times, then forward 5 times
+3. Gently roll your head in a circle, both directions
+4. Shake out your arms and legs for 30 seconds
+5. Place both hands over your heart and say: \"I release what I cannot control\"
+6. Take three final deep breaths, imagining stress leaving your body with each exhale"""
+            
+            elif "journey" in prompt.lower() or "day" in prompt.lower():
+                duration_match = [w for w in prompt.split() if w.isdigit()]
+                days = duration_match[0] if duration_match else "7"
+                
+                return f"""Title: {days}-Day Transformation Journey
+Daily Themes:
+Day 1: Setting Intentions
+Day 2: Body Awareness
+Day 3: Emotional Release
+Day 4: Self-Compassion
+Day 5: Gratitude Practice
+Day 6: Integration
+Day 7: New Beginnings"""
+            
+            else:
+                return """Name: Grounding Ritual
+Intention: To reconnect with yourself and the present moment
+Duration: 5 minutes
+When to use: Whenever you feel disconnected or need to reset
+
+Steps:
+1. Sit or stand comfortably and take three deep breaths
+2. Notice 5 things you can see around you
+3. Notice 4 things you can touch or feel
+4. Notice 3 things you can hear
+5. Notice 2 things you can smell
+6. Notice 1 thing you can taste
+7. Take one final deep breath and smile"""
+            
     except Exception as e:
-        logging.error(f"OpenAI API error: {e}")
+        logging.error(f"AI generation error: {e}")
         raise HTTPException(status_code=500, detail="AI service unavailable")
 
 # Auth endpoints
