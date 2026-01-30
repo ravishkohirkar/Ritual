@@ -85,32 +85,53 @@ const UserDashboard = () => {
         {/* Quick Actions */}
         <div className="mb-12">
           <h2 className="font-serif text-2xl mb-6">Quick Actions</h2>
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <QuickActionCard
               icon={Sparkles}
-              title="Daily Inspiration"
-              description="Today's quote & story"
+              title="Daily Wisdom"
+              description="Ancient Indian teachings"
               to="/dashboard/inspiration"
               color="bg-accent"
             />
             <QuickActionCard
+              icon={AlertCircle}
+              title="Emergency Calm"
+              description="90-sec panic relief"
+              to="/dashboard/emergency"
+              color="bg-red-100"
+            />
+            <QuickActionCard
               icon={MessageCircle}
               title="AI Chat"
-              description="Get immediate help"
+              description="Get ritual help"
               to="/dashboard/chat"
               color="bg-stone-100"
             />
             <QuickActionCard
+              icon={Smile}
+              title="Gratitude"
+              description="Daily practice"
+              to="/dashboard/gratitude"
+              color="bg-stone-100"
+            />
+            <QuickActionCard
+              icon={Flame}
+              title="Streaks"
+              description="Track consistency"
+              to="/dashboard/streaks"
+              color="bg-stone-100"
+            />
+            <QuickActionCard
               icon={BookOpen}
-              title="My Rituals"
-              description="Your ritual library"
+              title="Rituals"
+              description="Your library"
               to="/dashboard/rituals"
               color="bg-stone-100"
             />
             <QuickActionCard
               icon={TrendingUp}
               title="Journeys"
-              description="Transformation journeys"
+              description="Multi-day paths"
               to="/dashboard/journeys"
               color="bg-stone-100"
             />
