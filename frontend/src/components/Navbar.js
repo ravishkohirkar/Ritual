@@ -8,6 +8,7 @@ import { LanguageSelector } from '@/components/LanguageSelector';
 
 export const Navbar = () => {
   const { user, logout } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   const handleLogout = () => {
