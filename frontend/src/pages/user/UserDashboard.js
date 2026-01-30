@@ -66,32 +66,39 @@ const UserDashboard = () => {
         {/* Quick Actions */}
         <div className="mb-12">
           <h2 className="font-serif text-2xl mb-6">Quick Actions</h2>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+            <QuickActionCard
+              icon={Sparkles}
+              title="Daily Inspiration"
+              description="Today's quote & story"
+              to="/dashboard/inspiration"
+              color="bg-accent"
+            />
             <QuickActionCard
               icon={MessageCircle}
               title="AI Chat"
-              description="Get immediate help with your emotions"
+              description="Get immediate help"
               to="/dashboard/chat"
-              color="bg-accent"
+              color="bg-stone-100"
             />
             <QuickActionCard
               icon={BookOpen}
               title="My Rituals"
-              description="View your ritual library"
+              description="Your ritual library"
               to="/dashboard/rituals"
               color="bg-stone-100"
             />
             <QuickActionCard
               icon={TrendingUp}
               title="Journeys"
-              description="Start a transformation journey"
+              description="Transformation journeys"
               to="/dashboard/journeys"
               color="bg-stone-100"
             />
             <QuickActionCard
               icon={Heart}
               title="Patterns"
-              description="View your emotional insights"
+              description="Emotional insights"
               to="/dashboard/patterns"
               color="bg-stone-100"
             />
