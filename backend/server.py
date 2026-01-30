@@ -12,18 +12,20 @@ import uuid
 from datetime import datetime, timezone, timedelta
 from passlib.context import CryptContext
 from jose import JWTError, jwt
-from emergentintegrations import OpenAIClient
+from openai import AsyncOpenAI
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
 mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
+mongo_client = AsyncIOMotorClient(mongo_url)
+db = mongo_client[os.environ['DB_NAME']]
 
 JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key')
 JWT_ALGORITHM = os.environ.get('JWT_ALGORITHM', 'HS256')
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.environ.get('ACCESS_TOKEN_EXPIRE_MINUTES', 43200))
+
+OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY', 'sk-emergent-8DeE52f3d33C35f12E')
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 security = HTTPBearer()
@@ -32,7 +34,7 @@ app = FastAPI(title="RitualOS API")
 api_router = APIRouter(prefix="/api")
 
 # Initialize OpenAI Client with Emergent LLM Key
-openai_client = OpenAIClient()
+openai_client = AsyncOpenAI(api_key=OPENAI_API_KEY)
 
 # Models
 class User(BaseModel):
