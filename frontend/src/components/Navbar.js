@@ -27,10 +27,11 @@ export const Navbar = () => {
 
           {user && (
             <div className="flex items-center gap-3">
+              <LanguageSelector />
               <Link to={user.is_admin ? "/admin" : "/dashboard"}>
                 <Button variant="ghost" size="sm" className="rounded-full">
                   <LayoutDashboard className="h-4 w-4 mr-2" />
-                  Dashboard
+                  {t('dashboard')}
                 </Button>
               </Link>
               <Button
@@ -41,7 +42,7 @@ export const Navbar = () => {
                 data-testid="logout-btn"
               >
                 <LogOut className="h-4 w-4 mr-2" />
-                Logout
+                {t('logout')}
               </Button>
             </div>
           )}
