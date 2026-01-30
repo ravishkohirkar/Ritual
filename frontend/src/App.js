@@ -17,6 +17,9 @@ import RitualsLibrary from '@/pages/user/RitualsLibrary';
 import Journeys from '@/pages/user/Journeys';
 import Patterns from '@/pages/user/Patterns';
 import DailyInspiration from '@/pages/user/DailyInspiration';
+import Streaks from '@/pages/user/Streaks';
+import Gratitude from '@/pages/user/Gratitude';
+import EmergencyCalm from '@/pages/user/EmergencyCalm';
 
 const AppRoutes = () => {
   const { user, loading } = useAuth();
