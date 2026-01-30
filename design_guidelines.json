@@ -1,0 +1,169 @@
+{
+  "identity": {
+    "name": "RitualOS",
+    "metaphor": "The Digital Sanctuary",
+    "vibe": "Calm yet Energetic, Grounded, Modern Mystic",
+    "target_audience": "Gen Z & Young Professionals (18-35)",
+    "design_principles": [
+      "Fusion: Ancient Wisdom (Serif) + Modern Tech (Clean Sans)",
+      "Emotion First: Every interaction feels like a breath",
+      "Content is King: Rituals are stories, not tasks",
+      "Zoom In: Intimacy through macro photography and focus",
+      "Negative Space: Breathing room is mandatory"
+    ]
+  },
+  "typography": {
+    "primary_font": "Instrument Serif",
+    "secondary_font": "Manrope",
+    "scale": {
+      "h1": "text-5xl md:text-7xl font-serif tracking-tight leading-[0.9]",
+      "h2": "text-4xl md:text-5xl font-serif tracking-tight leading-tight",
+      "h3": "text-2xl md:text-3xl font-serif tracking-normal",
+      "body_lg": "text-lg md:text-xl font-sans leading-relaxed text-muted-foreground",
+      "body": "text-base font-sans leading-relaxed text-muted-foreground",
+      "caption": "text-xs font-sans uppercase tracking-widest font-semibold text-muted-foreground/70"
+    },
+    "imports": [
+      "@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&display=swap');"
+    ]
+  },
+  "colors": {
+    "palette": {
+      "background": "#FAFAF9",
+      "foreground": "#1C1917",
+      "card": "#FFFFFF",
+      "card_foreground": "#1C1917",
+      "popover": "#FFFFFF",
+      "popover_foreground": "#1C1917",
+      "primary": "#1C1917",
+      "primary_foreground": "#FAFAF9",
+      "secondary": "#F5F5F4",
+      "secondary_foreground": "#1C1917",
+      "muted": "#F5F5F4",
+      "muted_foreground": "#78716C",
+      "accent": "#D9F99D",
+      "accent_foreground": "#1A2E05",
+      "destructive": "#EF4444",
+      "destructive_foreground": "#FAFAF9",
+      "border": "#E7E5E4",
+      "input": "#E7E5E4",
+      "ring": "#1C1917"
+    },
+    "accents": {
+      "energy": "#D9F99D",
+      "soul": "#4C1D95",
+      "ground": "#C2410C",
+      "aura_gradient": "bg-gradient-to-br from-lime-200 via-stone-100 to-violet-200"
+    },
+    "usage": {
+      "background": "bg-[#FAFAF9] (Warm Stone)",
+      "text_primary": "text-[#1C1917] (Soft Charcoal)",
+      "text_secondary": "text-[#78716C] (Warm Grey)",
+      "action_primary": "bg-[#1C1917] text-[#FAFAF9] (High Contrast)",
+      "action_secondary": "bg-[#F5F5F4] text-[#1C1917] hover:bg-[#E7E5E4]",
+      "highlight": "bg-[#D9F99D] (Electric Lime) for active states/badges"
+    }
+  },
+  "visual_enhancers": {
+    "radius": {
+      "default": "rounded-2xl",
+      "button": "rounded-full",
+      "card": "rounded-2xl",
+      "input": "rounded-xl"
+    },
+    "shadows": {
+      "soft": "shadow-[0_8px_30px_rgb(0,0,0,0.04)]",
+      "hover": "shadow-[0_8px_30px_rgb(0,0,0,0.08)]",
+      "inner": "shadow-[inset_0_2px_4px_rgba(0,0,0,0.02)]"
+    },
+    "textures": {
+      "noise": "opacity-40 mix-blend-overlay pointer-events-none fixed inset-0 z-50 bg-[url('https://grainy-gradients.vercel.app/noise.svg')]"
+    },
+    "glass": "bg-white/70 backdrop-blur-xl border border-white/20 shadow-sm"
+  },
+  "layout": {
+    "container": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8",
+    "section_spacing": "py-24 md:py-32",
+    "grid_system": {
+      "bento": "grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6",
+      "marketing": "grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "rounded-full px-8 py-6 text-base font-medium transition-all hover:scale-105 active:scale-95 shadow-lg hover:shadow-xl",
+      "secondary": "rounded-full px-8 py-6 text-base font-medium bg-stone-100 hover:bg-stone-200 text-stone-900 transition-all",
+      "ghost": "rounded-full px-6 py-4 text-base font-medium hover:bg-stone-100 text-stone-600 hover:text-stone-900"
+    },
+    "cards": {
+      "base": "bg-white rounded-2xl border border-stone-100 shadow-sm hover:shadow-md transition-all duration-300 p-6 md:p-8",
+      "interactive": "cursor-pointer hover:-translate-y-1 hover:border-stone-200"
+    },
+    "inputs": {
+      "base": "rounded-xl border-stone-200 bg-stone-50/50 focus:bg-white focus:ring-2 focus:ring-stone-900/10 focus:border-stone-900 transition-all h-12 px-4"
+    }
+  },
+  "image_urls": {
+    "hero": {
+      "url": "https://images.unsplash.com/photo-1636604902570-db546fae9813?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "alt": "Abstract Aura Gradient",
+      "category": "background"
+    },
+    "ritual_morning": {
+      "url": "https://images.unsplash.com/photo-1764445274425-f6bcdd84bbd4?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "alt": "Sunlight in Zen Room",
+      "category": "content"
+    },
+    "ritual_evening": {
+      "url": "https://images.pexels.com/photos/1755/purple-abstract-blur-bokeh.jpg",
+      "alt": "Abstract Purple Blur",
+      "category": "content"
+    },
+    "journaling": {
+      "url": "https://images.unsplash.com/photo-1643747238256-f9df96d03bff?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "alt": "Notebook on Rug",
+      "category": "content"
+    },
+    "meditation": {
+      "url": "https://images.unsplash.com/photo-1764776502723-cd26790363b1?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "alt": "Chair in Sunlit Room",
+      "category": "content"
+    }
+  },
+  "motion": {
+    "transition_base": "transition-all duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1.0)]",
+    "hover_lift": "hover:-translate-y-1 hover:shadow-lg",
+    "page_enter": "animate-in fade-in slide-in-from-bottom-4 duration-700 ease-out",
+    "stagger_delay": "data-[state=open]:animate-in data-[state=closed]:animate-out"
+  },
+  "instructions_to_main_agent": [
+    "1. SETUP: Install 'lucide-react' for icons. Add the Google Fonts import to index.css immediately.",
+    "2. THEME: Update tailwind.config.js with the colors provided in this JSON. Use the CSS variables approach.",
+    "3. LAYOUT: For the Dashboard, use a 'Bento Grid' approach. Do not use standard tables unless absolutely necessary for Admin.",
+    "4. CHAT: The AI Chat interface should feel like a text message conversation with a wise friend. Use bubbles with soft corners (rounded-2xl, rounded-tr-sm for user).",
+    "5. RITUAL CARDS: These are the core UI element. Make them look like physical cards or tarot cards—tall aspect ratio, rich imagery, elegant typography.",
+    "6. NOISE: Add the noise texture overlay to the entire app (fixed position, pointer-events-none) to give it that 'film grain' look.",
+    "7. AVOID: Dark gradients, sharp corners (unless intentional contrast), default blue links.",
+    "8. ACCESSIBILITY: Ensure text contrast is high. The 'muted-foreground' should still be readable."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Dark colors look good when used independently without gradients. DO NOT use dark colors as gradients",
+    "Don't make generic centered layouts, simplistic gradients, and uniform styling.",
+    "Create depth through layered design elements with z-index hierarchy",
+    "Use glass-morphism effects with backdrop filters (12-24px blur)",
+    "You MUST NOT apply universal transition. Eg: transition: all. This results in breaking transforms. Always add transitions for specific interactive elements like button, input excluding transforms",
+    "You MUST NOT center align the app container, ie do not add .App { text-align: center; } in the css file. This disrupts the human natural reading flow of text",
+    "Always use modern button styles like pill-shaped, or sharp button with interaction animations & color relevant to the app style",
+    "NEVER: use AI assistant Emoji characters like 🤖🧠💭💡🔮🎯📚🎭🎬🎪🎉🎊🎁🎀🎂🍰🎈🎨🎰💰💵💳🏦💎🪙💸🤑📊📈📉💹🔢🏆🥇 etc for icons.",
+    "Every interaction needs micro-animations - hover states, transitions, parallax effects, and entrance animations. Static = dead.",
+    "Use 2-3x more spacing than feels comfortable. Cramped designs look cheap.",
+    "Subtle grain textures, noise overlays, custom cursors, selection states, and loading animations: separates good from extraordinary.",
+    "Main agent relies on these image URLs. Missing categories (especially sponsor logos) = main agent will use placeholder text which is FORBIDDEN",
+    "Prioritize using pre-existing components from src/components/ui when applicable",
+    "Create new components that match the style and conventions of existing components when needed",
+    "Examine existing components to understand the project's component patterns before creating new ones",
+    "Components MUST use named exports (export const ComponentName = ...)",
+    "Pages MUST use default exports (export default function PageName() {...})",
+    "Use sonner for toasts. Sonner component are located in /app/src/components/ui/sonner.tsx"
+  ]
+}
