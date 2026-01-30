@@ -769,6 +769,101 @@ Provide 3-5 key patterns you notice (each as a single sentence)."""
         "emotions_frequency": emotions_freq
     }
 
+# Streaks endpoint
+@api_router.get("/streaks")
+async def get_streaks(user: Dict = Depends(get_current_user)):
+    # Get all ritual completions sorted by date
+    rituals = await db.rituals.find({"user_id": user["id"], "completed_count": {"$gt": 0}}, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    
+    if not rituals:
+        return {
+            "current_streak": 0,
+            "longest_streak": 0,
+            "total_rituals_completed": 0,
+            "last_ritual_date": None
+        }
+    
+    # Calculate total completions
+    total_completions = sum(r.get("completed_count", 0) for r in rituals)
+    
+    # For streak calculation, we need completion dates from checkins
+    checkins = await db.checkins.find({"user_id": user["id"]}, {"_id": 0}).sort("timestamp", -1).to_list(1000)
+    
+    if not checkins:
+        return {
+            "current_streak": 0,
+            "longest_streak": 0,
+            "total_rituals_completed": total_completions,
+            "last_ritual_date": None
+        }
+    
+    # Extract dates
+    dates = [datetime.fromisoformat(c["timestamp"]).date() if isinstance(c["timestamp"], str) else c["timestamp"].date() for c in checkins]
+    dates = sorted(set(dates), reverse=True)
+    
+    # Calculate current streak
+    current_streak = 0
+    today = datetime.now(timezone.utc).date()
+    
+    if dates and (dates[0] == today or dates[0] == today - timedelta(days=1)):
+        current_date = dates[0]
+        current_streak = 1
+        
+        for i in range(1, len(dates)):
+            if dates[i] == current_date - timedelta(days=1):
+                current_streak += 1
+                current_date = dates[i]
+            else:
+                break
+    
+    # Calculate longest streak
+    longest_streak = 0
+    temp_streak = 1
+    
+    for i in range(1, len(dates)):
+        if dates[i] == dates[i-1] - timedelta(days=1):
+            temp_streak += 1
+            longest_streak = max(longest_streak, temp_streak)
+        else:
+            temp_streak = 1
+    
+    longest_streak = max(longest_streak, temp_streak, current_streak)
+    
+    return {
+        "current_streak": current_streak,
+        "longest_streak": longest_streak,
+        "total_rituals_completed": total_completions,
+        "last_ritual_date": dates[0].isoformat() if dates else None
+    }
+
+# Gratitude endpoints
+@api_router.post("/gratitude")
+async def create_gratitude(gratitude_data: GratitudeCreate, user: Dict = Depends(get_current_user)):
+    today = datetime.now(timezone.utc).date().isoformat()
+    
+    gratitude = GratitudeEntry(
+        user_id=user["id"],
+        gratitude_items=gratitude_data.gratitude_items,
+        date=today
+    )
+    
+    doc = gratitude.model_dump()
+    doc['timestamp'] = doc['timestamp'].isoformat()
+    await db.gratitude.insert_one(doc)
+    
+    return gratitude.model_dump()
+
+@api_router.get("/gratitude")
+async def get_gratitude(user: Dict = Depends(get_current_user)):
+    entries = await db.gratitude.find({"user_id": user["id"]}, {"_id": 0}).sort("timestamp", -1).limit(30).to_list(30)
+    return entries
+
+@api_router.get("/gratitude/today")
+async def get_today_gratitude(user: Dict = Depends(get_current_user)):
+    today = datetime.now(timezone.utc).date().isoformat()
+    entry = await db.gratitude.find_one({"user_id": user["id"], "date": today}, {"_id": 0})
+    return entry if entry else None
+
 app.include_router(api_router)
 
 app.add_middleware(
