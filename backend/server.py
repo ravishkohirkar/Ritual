@@ -409,161 +409,130 @@ Never:
             
             return {"message": response.choices[0].message.content}
         else:
-            # Mock response - ask questions first, then provide rituals, then give closure
+            # Improved mock response - proper conversation flow
             last_message = request.messages[-1].content.lower()
             message_count = len([m for m in request.messages if m.role == 'user'])
             
-            # Check if user is giving feedback
-            feedback_keywords = ["helped", "better", "feel good", "worked", "thank", "thanks", "grateful", "feel better", "feeling better", "feel okay", "im good", "i'm good"]
-            is_feedback = any(word in last_message for word in feedback_keywords)
+            # Check conversation history to understand context
+            previous_messages = [m.content.lower() for m in request.messages if m.role == 'assistant']
             
-            # If they're giving positive feedback, give closure
-            if is_feedback and message_count > 2:
-                response_text = """I'm really glad that helped. That's exactly what rituals are for - small, doable actions that shift how you feel.
+            # If user is giving positive feedback after ritual was given, END conversation
+            feedback_keywords = ["helped", "better", "feel good", "worked", "thank", "thanks", "grateful", "feel better", "feeling better"]
+            ritual_was_given = any("**" in msg or "ritual" in msg for msg in previous_messages)
+            
+            if ritual_was_given and any(word in last_message for word in feedback_keywords):
+                response_text = """I'm really glad that helped. 💚
 
-Remember:
-- This ritual is now in your library - you can come back to it anytime
-- The more you practice it, the more natural it becomes
-- It's okay if you skip days - just come back when you need it
+That's what rituals are for - simple actions that shift how you feel.
 
-**If you start feeling anxious (or any difficult emotion) again, come back to me. I'm here to help you design rituals for whatever you're experiencing.**
+**Remember:**
+- This ritual is in your library - use it whenever you need it
+- Consistency makes it more powerful
+- It's okay to skip days - just come back
 
-Take care of yourself. 💚"""
+**If you feel anxious (or any difficult emotion) again, come back here. I'm always here to help you design rituals for whatever you're experiencing.**
+
+Take care of yourself."""
                 return {"message": response_text}
             
-            # First interaction - greet and ask initial question
+            # FIRST MESSAGE - Ask initial questions
             if message_count == 1:
-                if any(word in last_message for word in ["anxious", "anxiety", "worried", "nervous"]):
-                    response_text = """I hear you're feeling anxious. I'm here to help design a ritual that actually works for you.
+                if any(word in last_message for word in ["anxious", "anxiety", "worried", "nervous", "panic"]):
+                    response_text = """I hear you're feeling anxious. Let me help you with a personalized ritual.
 
-Let me ask you a couple of things so I can create something specific:
+Two quick questions:
 
-1. **Where do you feel this anxiety** in your body? (chest, stomach, throat, all over, or somewhere else?)
+1. **Where do you feel the anxiety?** (chest, stomach, throat, head, or all over?)
+2. **How much time do you have?** (2 minutes, 5 minutes, or 10 minutes?)
 
-2. **How much time** do you have right now for a ritual? (1-2 minutes, 5 minutes, or 10 minutes?)
+Tell me and I'll create your ritual."""
 
-Share these details and I'll create a personalized anxiety ritual for you."""
-
-                elif any(word in last_message for word in ["stressed", "stress", "overwhelmed", "too much"]):
-                    response_text = """I understand. Stress can feel like carrying a heavy weight. Let's design something to help you release it.
+                elif any(word in last_message for word in ["stressed", "stress", "overwhelmed", "pressure", "too much"]):
+                    response_text = """I understand - stress can feel really heavy. Let's create a ritual to release it.
 
 Quick questions:
 
-1. **What's causing the stress?** (work deadlines, relationship issues, health concerns, or multiple things?)
+1. **What's the main cause?** (work, relationships, health, multiple things?)
+2. **Do you prefer calming (breathing) or active release (movement)?**
 
-2. **Do you prefer** a calming ritual (breathing/meditation) or an active one (movement/release)?
+Share this and I'll design your stress ritual."""
 
-3. **How long** can you practice? (quick 2-min reset or deeper 10-min practice?)
+                elif any(word in last_message for word in ["sad", "sadness", "down", "depressed", "low", "lonely"]):
+                    response_text = """I'm here with you. Sadness needs gentle care, not fixing.
 
-Once I know this, I'll create your stress release ritual."""
+To create the right ritual:
 
-                elif any(word in last_message for word in ["sad", "sadness", "down", "depressed", "low"]):
-                    response_text = """I'm here with you. Sadness needs gentle space, not fixing.
+1. **Is this about something specific** or a general heaviness?
+2. **How much energy do you have?** (very low, some energy, or okay?)
 
-To create the right ritual for you:
-
-1. **Is this sadness** about something specific, or is it a general heaviness?
-
-2. **Do you want** a ritual that helps you feel the sadness safely, or one that gently lifts your mood?
-
-3. **How much energy** do you have? (very low, medium, or okay?)
-
-Tell me, and I'll design something that honors where you are."""
+Tell me and I'll design something gentle for you."""
 
                 else:
-                    response_text = """Hey. I'm your AI Ritual Architect. I create personalized rituals for emotional transformation.
+                    response_text = """Hey. I'm your AI Ritual Architect.
 
-I don't give generic advice. I ask specific questions, then design rituals that actually work for YOUR situation.
+I design personalized rituals for whatever you're feeling right now.
 
-**What's going on right now? What are you feeling?**
+**What's happening? What are you feeling?**
 
-(You can say anything - "I'm anxious", "I feel stuck", "I'm overwhelmed", "I'm sad", whatever's real for you)"""
+(Just tell me honestly - "I'm anxious", "I feel overwhelmed", "I'm sad", or whatever is real for you)"""
 
-            # Second interaction - if they answered questions, give ritual
-            elif message_count >= 2:
-                if any(word in last_message for word in ["chest", "stomach", "throat", "body", "minute", "minutes", "time"]):
-                    # They answered questions - give the ritual
-                    response_text = """Perfect. Based on what you shared, here's your personalized ritual:
-
-**🌿 Grounding Anxiety Ritual**
-
-*Intention:* To calm your nervous system and return to the present moment  
-*Duration:* 3-5 minutes  
-*When to use:* Whenever anxiety shows up
-
-**Here's what to do:**
-
-**1. Ground Your Body** (30 seconds)
-   - Sit or stand comfortably
-   - Press your feet firmly into the ground
-   - Feel the surface supporting you
-
-**2. The 4-4-6 Breath** (2 minutes)
-   - Breathe IN through your nose for 4 counts
-   - HOLD gently for 4 counts  
-   - Breathe OUT through your mouth for 6 counts (longer exhale = calming)
-   - Repeat 5-10 times
-
-**3. Body Awareness** (1 minute)
-   - Notice where the anxiety sits in your body
-   - Don't try to change it, just acknowledge: "This feeling is here"
-   - Breathe into that space
-
-**4. Anchor Statement** (30 seconds)
-   - Place your hand over your heart
-   - Say quietly: "I am safe right now. This moment is okay."
+            # SECOND MESSAGE - They answered, give the ritual NOW
+            elif message_count == 2:
+                # They answered questions - provide the ritual solution
+                response_text = """Perfect. Here's your personalized ritual:
 
 ---
 
-**Try this ritual now and let me know: How did it feel? Did it help?**"""
+**🌿 Calming Grounding Ritual**
 
-                elif any(word in last_message for word in ["work", "relationship", "calming", "active", "breathing", "movement"]):
-                    response_text = """Got it. Here's your stress release ritual:
-
-**💫 Stress Release Flow**
-
-*Intention:* To physically and mentally release tension  
-*Duration:* 5 minutes  
-*When to use:* When stress builds up in your body
+*Duration:* 3-5 minutes  
+*When to use:* Whenever you need to calm down
 
 **Steps:**
 
-**1. Physical Release** (2 minutes)
-   - Stand up (yes, actually stand)
-   - Shake your arms vigorously for 30 seconds
-   - Roll your shoulders - 10 times backward, 10 times forward
-   - Gently roll your neck in circles
-   - Take a BIG stretch reaching for the ceiling
+1. **Ground Your Body** (30 seconds)
+   - Sit or stand comfortably
+   - Press feet firmly into the ground
+   - Take 3 deep breaths
 
-**2. Breath Release** (2 minutes)
-   - Take a HUGE breath in (fill your lungs completely)
-   - Hold for 3 seconds
-   - Let it out with a loud sigh or "AHHHH" sound
-   - Repeat 5 times (seriously, make noise - it helps!)
+2. **The 4-4-6 Breath** (2 minutes)
+   - Breathe IN for 4 counts
+   - HOLD for 4 counts
+   - Breathe OUT for 6 counts (longer exhale calms you)
+   - Repeat 8-10 times
 
-**3. Mental Release** (1 minute)
-   - Name out loud 3 things stressing you
-   - After each one, say: "I release what I cannot control"
-   - Take one final deep breath
+3. **Body Check** (1 minute)
+   - Notice where tension sits in your body
+   - Don't change it, just observe
+   - Say: "This feeling is here, and that's okay"
+
+4. **Anchor Statement** (30 seconds)
+   - Hand on heart
+   - Say: "I am safe right now. This moment is okay."
 
 ---
 
-**Try this right now. Then come back and tell me - did you feel any shift?**"""
+**Try this ritual now. Come back and tell me - did it help?**"""
 
-                else:
-                    # Generic follow-up
-                    response_text = """I want to give you a ritual that truly helps, not a generic one.
-
-Could you share a bit more?
-
-- What are you feeling right now?
-- What triggered it (if you know)?
-- How intense is it (1-10)?
-
-The more specific you are, the more personalized I can make your ritual."""
-
+            # THIRD MESSAGE OR MORE - End conversation gracefully
             else:
-                response_text = """I'm here to help. What's happening for you right now?"""
+                if any(word in last_message for word in ["yes", "helped", "better", "good", "worked", "thank"]):
+                    response_text = """Wonderful! I'm so glad it helped. 💚
+
+This ritual is now saved in your library. Use it whenever you need.
+
+**If you feel this emotion again, or any other difficult feeling, come back to me. I'm here to help you.**
+
+Take care."""
+                else:
+                    response_text = """I understand. Let's try a different approach.
+
+What specifically would help more?
+- Shorter ritual?
+- More physical movement?
+- Different breathing technique?
+
+Or tell me what you're feeling now and I'll create something new."""
             
             return {"message": response_text}
             
