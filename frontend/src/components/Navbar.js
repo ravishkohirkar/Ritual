@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Sparkles, LogOut, User, LayoutDashboard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
+import { useLanguage } from '@/context/LanguageContext';
+import { LanguageSelector } from '@/components/LanguageSelector';
 
 export const Navbar = () => {
   const { user, logout } = useAuth();
