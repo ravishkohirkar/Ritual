@@ -26,7 +26,6 @@ JWT_ALGORITHM = os.environ.get('JWT_ALGORITHM', 'HS256')
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.environ.get('ACCESS_TOKEN_EXPIRE_MINUTES', 43200))
 
 OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY', 'sk-emergent-8DeE52f3d33C35f12E')
-OPENAI_BASE_URL = "https://llm.emergentagi.com/v1"
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 security = HTTPBearer()
@@ -35,10 +34,7 @@ app = FastAPI(title="RitualOS API")
 api_router = APIRouter(prefix="/api")
 
 # Initialize OpenAI Client with Emergent LLM Key
-openai_client = AsyncOpenAI(
-    api_key=OPENAI_API_KEY,
-    base_url=OPENAI_BASE_URL
-)
+openai_client = AsyncOpenAI(api_key=OPENAI_API_KEY)
 
 # Models
 class User(BaseModel):
