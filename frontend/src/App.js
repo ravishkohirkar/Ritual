@@ -133,12 +133,14 @@ function App() {
   return (
     <div className="App">
       <div className="noise-overlay" />
-      <AuthProvider>
-        <BrowserRouter>
-          <AppRoutes />
-        </BrowserRouter>
-        <Toaster position="top-center" richColors />
-      </AuthProvider>
+      <LanguageProvider>
+        <AuthProvider>
+          <BrowserRouter>
+            <AppRoutes />
+          </BrowserRouter>
+          <Toaster position="top-center" richColors />
+        </AuthProvider>
+      </LanguageProvider>
     </div>
   );
 }
