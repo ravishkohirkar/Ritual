@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Sparkles, RefreshCw } from 'lucide-react';
+import { Sparkles, RefreshCw, BookOpen } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Navbar } from '@/components/Navbar';
+import { indianQuotes, indianStories } from '@/utils/indianWisdom';
 
 const dailyQuotes = [
   { text: "You are not your thoughts. You are the awareness behind them.", author: "Unknown" },
