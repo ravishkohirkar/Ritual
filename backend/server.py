@@ -398,42 +398,169 @@ Never:
             
             return {"message": response.choices[0].message.content}
         else:
-            # Mock response for demo
+            # Mock response - provides actual rituals
             last_message = request.messages[-1].content.lower()
             
+            # Check if it's a follow-up or initial message
+            message_count = len(request.messages)
+            
             if "anxious" in last_message or "anxiety" in last_message:
-                response_text = """I hear you. Anxiety can feel really overwhelming, especially when it shows up unexpectedly.
+                response_text = """I hear you. Let me design a ritual for you right now.
 
-Let me ask you a couple of questions so I can design something that actually helps:
+**Anxiety Reset Ritual**
 
-1. Where do you feel this anxiety in your body? (chest, stomach, throat, all over?)
-2. How much time do you have right now? (1 minute, 5 minutes, or 10 minutes?)
+*Intention:* To calm your nervous system and ground yourself in the present moment  
+*Duration:* 3-5 minutes  
+*When to use:* Whenever anxiety shows up
 
-Once you share that, I'll create a ritual specifically for what you're experiencing."""
+**Here's what to do:**
+
+1. **Ground Your Body** (30 seconds)
+   - Sit or stand comfortably
+   - Press your feet firmly into the ground
+   - Feel the surface beneath you
+
+2. **The 4-4-6 Breath** (2 minutes)
+   - Breathe in through your nose for 4 counts
+   - Hold gently for 4 counts  
+   - Exhale through your mouth for 6 counts
+   - Repeat 5-10 times
+
+3. **Body Scan** (1 minute)
+   - Notice where you feel the anxiety (chest, stomach, throat)
+   - Don't try to change it, just acknowledge it
+   - Say quietly: "This feeling is here, and that's okay"
+
+4. **Anchor Statement** (30 seconds)
+   - Place your hand over your heart
+   - Say: "I am safe right now. This moment is okay."
+
+Try this and let me know how you feel after. If you need something different, I can adjust it."""
+            
             elif "stressed" in last_message or "stress" in last_message:
-                response_text = """Stress is your body's way of saying "this is a lot right now." I get it.
+                response_text = """Let me give you a ritual to release that stress right now.
 
-Here's what would help me design the right ritual for you:
+**Stress Release Flow**
 
-1. Is this work stress, relationship stress, or something else?
-2. Do you want something calming, or something that helps you release the tension physically?
+*Intention:* To release physical and mental tension  
+*Duration:* 5 minutes  
+*When to use:* After a stressful event or when tension builds
 
-Let me know and I'll create something that fits."""
-            elif "journey" in last_message:
-                response_text = """Creating a transformation journey - that's powerful. It takes commitment, but that's exactly what creates lasting change.
+**Steps:**
 
-Tell me:
+1. **Physical Release** (2 minutes)
+   - Stand up and shake your arms for 30 seconds
+   - Roll your shoulders back 10 times
+   - Gently roll your neck in circles
+   - Take a big stretch reaching for the ceiling
 
-1. What specifically do you want to transform? (Like: "I want to stop feeling so anxious all the time" or "I want to feel more confident")
-2. How many days do you want to commit to? (7, 14, 21, or 30 days)
+2. **Breath Release** (2 minutes)
+   - Take a huge breath in
+   - Hold it for 3 seconds
+   - Let it out with a loud sigh or "ahhhh"
+   - Repeat 5 times (yes, be loud!)
 
-I'll design a journey that actually moves you toward who you want to become."""
+3. **Mental Release** (1 minute)
+   - Name 3 things stressing you out
+   - After each one, say: "I release what I cannot control"
+   - Take a final deep breath
+
+This works best when you actually move your body and make noise. It's about physical release, not just thinking about it.
+
+How are you feeling? Want to try this?"""
+            
+            elif "sad" in last_message or "sadness" in last_message or "down" in last_message:
+                response_text = """I'm here with you. Sadness needs space, not fixing. Here's a gentle ritual:
+
+**Soft Landing Ritual**
+
+*Intention:* To honor your sadness and soften around it  
+*Duration:* 5 minutes  
+
+**Steps:**
+
+1. **Create Space** (1 minute)
+   - Find a comfortable spot to sit or lie down
+   - Put your phone away
+   - Take 3 slow, gentle breaths
+
+2. **Feel It** (2 minutes)
+   - Place both hands on your heart
+   - Let yourself feel the sadness without trying to fix it
+   - If tears come, let them
+   - Breathe softly
+
+3. **Gentle Words** (1 minute)
+   - Whisper to yourself: "It's okay to feel this"
+   - "I'm allowed to be sad"
+   - "This won't last forever"
+
+4. **One Small Thing** (1 minute)
+   - Think of one tiny thing that brought you comfort today
+   - It can be as small as a warm drink or a soft blanket
+   - Hold that thought for a moment
+
+Sadness is part of being human. You're not broken for feeling this way.
+
+What do you need right now?"""
+            
+            elif "overwhelm" in last_message or "too much" in last_message:
+                response_text = """When everything feels like too much, we need to get simple and small. Here you go:
+
+**The 1-Minute Reset**
+
+*Intention:* To cut through overwhelm and return to now  
+*Duration:* 1-2 minutes (because that's all you can handle right now)
+
+**Do this:**
+
+1. **Stop Everything** (10 seconds)
+   - Literally pause what you're doing
+   - Close your eyes if you can
+
+2. **The 5-4-3-2-1** (60 seconds)
+   - Name 5 things you can SEE
+   - Name 4 things you can TOUCH
+   - Name 3 things you can HEAR
+   - Name 2 things you can SMELL
+   - Name 1 thing you can TASTE
+
+3. **One Thing Only** (30 seconds)
+   - Ask yourself: "What's the ONLY thing I need to do in the next hour?"
+   - Write it down
+   - Everything else can wait
+
+Overwhelm is your system saying "this is too much at once." So we make it smaller.
+
+What's one thing you can do right now?"""
+            
+            elif "journey" in last_message or "days" in last_message:
+                response_text = """Let's design your transformation journey. Use the Journeys page to create one!
+
+Or tell me:
+- What do you want to transform? (anxiety, confidence, self-worth, focus, etc.)
+- How long? (7, 14, 21, or 30 days)
+
+I'll create a daily ritual plan for you."""
+            
+            elif any(word in last_message for word in ["thank", "thanks", "helped", "better"]):
+                response_text = """I'm glad this helped. That's what rituals are for - small, doable actions that actually shift how you feel.
+
+Remember:
+- You can come back here anytime
+- Save rituals you like to your library
+- It's okay if you skip days - just come back
+
+What else do you need right now?"""
+            
             else:
-                response_text = """Hey there. I'm here to help you design rituals that create real transformation - not just check boxes.
+                response_text = """Hey there. I'm your AI Ritual Architect.
 
-What's going on for you right now? What are you feeling?
+I don't do generic advice. I design specific rituals for what you're feeling RIGHT NOW.
 
-(Could be anxiety, stress, overwhelm, sadness, disconnection, or anything else. Just tell me in your own words.)"""
+Tell me: What's going on? What are you feeling?
+
+(You can say things like: "I'm anxious about work", "I feel stressed", "I'm sad", "Everything feels overwhelming", or anything else real)"""
             
             return {"message": response_text}
             
