@@ -86,61 +86,61 @@ const UserDashboard = () => {
 
         {/* Quick Actions */}
         <div className="mb-12">
-          <h2 className="font-serif text-2xl mb-6">Quick Actions</h2>
+          <h2 className="font-serif text-2xl mb-6">{t('quickActions')}</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <QuickActionCard
               icon={Sparkles}
-              title="Daily Wisdom"
-              description="Ancient Indian teachings"
+              title={t('dailyWisdom')}
+              description={t('ancientTeachings')}
               to="/dashboard/inspiration"
               color="bg-accent"
             />
             <QuickActionCard
               icon={AlertCircle}
-              title="Emergency Calm"
-              description="90-sec panic relief"
+              title={t('emergencyCalm')}
+              description={t('panicRelief')}
               to="/dashboard/emergency"
               color="bg-red-100"
             />
             <QuickActionCard
               icon={MessageCircle}
-              title="AI Chat"
-              description="Get ritual help"
+              title={t('aiChat')}
+              description={t('getRitualHelp')}
               to="/dashboard/chat"
               color="bg-stone-100"
             />
             <QuickActionCard
               icon={Smile}
-              title="Gratitude"
-              description="Daily practice"
+              title={t('gratitude')}
+              description={t('dailyPractice')}
               to="/dashboard/gratitude"
               color="bg-stone-100"
             />
             <QuickActionCard
               icon={Flame}
-              title="Streaks"
-              description="Track consistency"
+              title={t('streaks')}
+              description={t('trackConsistency')}
               to="/dashboard/streaks"
               color="bg-stone-100"
             />
             <QuickActionCard
               icon={BookOpen}
-              title="Rituals"
-              description="Your library"
+              title={t('rituals')}
+              description={t('yourLibrary')}
               to="/dashboard/rituals"
               color="bg-stone-100"
             />
             <QuickActionCard
               icon={TrendingUp}
-              title="Journeys"
-              description="Multi-day paths"
+              title={t('journeys')}
+              description={t('multiDayPaths')}
               to="/dashboard/journeys"
               color="bg-stone-100"
             />
             <QuickActionCard
               icon={Heart}
-              title="Patterns"
-              description="Emotional insights"
+              title={t('patterns')}
+              description={t('emotionalInsights')}
               to="/dashboard/patterns"
               color="bg-stone-100"
             />
