@@ -1,72 +1,544 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, Depends, HTTPException, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from pydantic import BaseModel, Field, ConfigDict, EmailStr
+from typing import List, Optional, Dict, Any
 import uuid
-from datetime import datetime, timezone
-
+from datetime import datetime, timezone, timedelta
+from passlib.context import CryptContext
+from jose import JWTError, jwt
+from emergentintegrations import OpenAIClient
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
-# MongoDB connection
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
-app = FastAPI()
+JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key')
+JWT_ALGORITHM = os.environ.get('JWT_ALGORITHM', 'HS256')
+ACCESS_TOKEN_EXPIRE_MINUTES = int(os.environ.get('ACCESS_TOKEN_EXPIRE_MINUTES', 43200))
 
-# Create a router with the /api prefix
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+security = HTTPBearer()
+
+app = FastAPI(title="RitualOS API")
 api_router = APIRouter(prefix="/api")
 
+# Initialize OpenAI Client with Emergent LLM Key
+openai_client = OpenAIClient()
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+# Models
+class User(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
+    email: EmailStr
+    full_name: str
+    hashed_password: str
+    is_admin: bool = False
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    total_rituals: int = 0
+    active_journeys: int = 0
+
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str
+    full_name: str
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+    user: Dict[str, Any]
+
+class Ritual(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    title: str
+    intention: str
+    duration_minutes: int
+    steps: List[str]
+    when_to_use: str
+    category: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    completed_count: int = 0
+    is_favorite: bool = False
+
+class RitualCreate(BaseModel):
+    title: str
+    intention: str
+    duration_minutes: int
+    steps: List[str]
+    when_to_use: str
+    category: str
+
+class EmotionalState(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    primary_emotion: str
+    intensity: int
+    context: str
     timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class ChatMessage(BaseModel):
+    role: str
+    content: str
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+class ChatRequest(BaseModel):
+    messages: List[ChatMessage]
+    flow_type: Optional[str] = None
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
+class Journey(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    title: str
+    goal: str
+    duration_days: int
+    current_day: int = 0
+    daily_rituals: List[str] = []
+    started_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    is_active: bool = True
+
+class JourneyCreate(BaseModel):
+    goal: str
+    duration_days: int
+
+class CheckIn(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    ritual_id: str
+    feeling: str
+    feedback: str
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class CheckInCreate(BaseModel):
+    ritual_id: str
+    feeling: str
+    feedback: str
+
+class Pattern(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    user_id: str
+    patterns: List[str]
+    emotions_frequency: Dict[str, int]
+    last_updated: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+# Helper functions
+def hash_password(password: str) -> str:
+    return pwd_context.hash(password)
+
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    return pwd_context.verify(plain_password, hashed_password)
+
+def create_access_token(data: dict) -> str:
+    to_encode = data.copy()
+    expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    to_encode.update({"exp": expire})
+    encoded_jwt = jwt.encode(to_encode, JWT_SECRET, algorithm=JWT_ALGORITHM)
+    return encoded_jwt
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)) -> Dict:
+    try:
+        token = credentials.credentials
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        user_id: str = payload.get("sub")
+        if user_id is None:
+            raise HTTPException(status_code=401, detail="Invalid token")
+        
+        user = await db.users.find_one({"id": user_id}, {"_id": 0})
+        if user is None:
+            raise HTTPException(status_code=401, detail="User not found")
+        return user
+    except JWTError:
+        raise HTTPException(status_code=401, detail="Invalid token")
+
+async def get_admin_user(user: Dict = Depends(get_current_user)) -> Dict:
+    if not user.get("is_admin", False):
+        raise HTTPException(status_code=403, detail="Admin access required")
+    return user
+
+# AI Agent functions
+async def generate_ritual_with_ai(prompt: str, context: Dict = None) -> str:
+    try:
+        messages = [
+            {"role": "system", "content": """You are a multi-agent ritual architect for RitualOS. Your role is to design meaningful personal rituals that create transformation. 
+            
+You operate with these principles:
+- Identity shifts, not just tasks
+- Emotional resonance, not just productivity  
+- Rituals, not routines
+- Micro-transformation, not information overload
+
+When designing rituals:
+- Keep them 1-10 minutes
+- Make them emotionally meaningful
+- Use simple, modern language
+- Be grounded and practical
+- Avoid spiritual bypassing
+
+Ritual structure:
+- Name (cool and personal)
+- Intention
+- Duration
+- When to use
+- Steps (2-7 concrete steps)"""},
+            {"role": "user", "content": prompt}
+        ]
+        
+        if context:
+            messages[1]["content"] += f"\n\nContext: {context}"
+        
+        response = openai_client.chat.completions.create(
+            model="gpt-5.2",
+            messages=messages,
+            max_tokens=1000,
+            temperature=0.8
+        )
+        
+        return response.choices[0].message.content
+    except Exception as e:
+        logging.error(f"OpenAI API error: {e}")
+        raise HTTPException(status_code=500, detail="AI service unavailable")
+
+# Auth endpoints
+@api_router.post("/auth/signup", response_model=Token)
+async def signup(user_data: UserCreate):
+    existing = await db.users.find_one({"email": user_data.email}, {"_id": 0})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email already registered")
     
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
+    user = User(
+        email=user_data.email,
+        full_name=user_data.full_name,
+        hashed_password=hash_password(user_data.password)
+    )
+    
+    doc = user.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.users.insert_one(doc)
+    
+    token = create_access_token({"sub": user.id})
+    user_dict = user.model_dump()
+    user_dict.pop('hashed_password')
+    
+    return Token(access_token=token, token_type="bearer", user=user_dict)
+
+@api_router.post("/auth/login", response_model=Token)
+async def login(credentials: UserLogin):
+    user = await db.users.find_one({"email": credentials.email}, {"_id": 0})
+    if not user or not verify_password(credentials.password, user["hashed_password"]):
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    
+    token = create_access_token({"sub": user["id"]})
+    user_dict = {k: v for k, v in user.items() if k != 'hashed_password'}
+    
+    return Token(access_token=token, token_type="bearer", user=user_dict)
+
+@api_router.get("/auth/me")
+async def get_me(user: Dict = Depends(get_current_user)):
+    user_data = {k: v for k, v in user.items() if k != 'hashed_password'}
+    return user_data
+
+# Admin endpoints
+@api_router.get("/admin/users", response_model=List[Dict])
+async def get_all_users(admin: Dict = Depends(get_admin_user)):
+    users = await db.users.find({}, {"_id": 0, "hashed_password": 0}).to_list(1000)
+    return users
+
+@api_router.get("/admin/analytics")
+async def get_analytics(admin: Dict = Depends(get_admin_user)):
+    total_users = await db.users.count_documents({})
+    total_rituals = await db.rituals.count_documents({})
+    total_journeys = await db.journeys.count_documents({})
+    active_journeys = await db.journeys.count_documents({"is_active": True})
+    
+    recent_users = await db.users.find({}, {"_id": 0, "hashed_password": 0}).sort("created_at", -1).limit(5).to_list(5)
+    
+    return {
+        "total_users": total_users,
+        "total_rituals": total_rituals,
+        "total_journeys": total_journeys,
+        "active_journeys": active_journeys,
+        "recent_users": recent_users
+    }
+
+@api_router.delete("/admin/users/{user_id}")
+async def delete_user(user_id: str, admin: Dict = Depends(get_admin_user)):
+    result = await db.users.delete_one({"id": user_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    await db.rituals.delete_many({"user_id": user_id})
+    await db.journeys.delete_many({"user_id": user_id})
+    await db.emotional_states.delete_many({"user_id": user_id})
+    await db.checkins.delete_many({"user_id": user_id})
+    
+    return {"message": "User deleted successfully"}
+
+# AI Chat endpoint
+@api_router.post("/chat")
+async def chat(request: ChatRequest, user: Dict = Depends(get_current_user)):
+    try:
+        system_prompt = """You are the AI Ritual Architect for RitualOS. You design personalized rituals based on user emotional states.
+        
+Your capabilities:
+1. Pattern Detection: Infer emotional patterns from user inputs
+2. Ritual Design: Create short, meaningful rituals (1-10 min)
+3. Ritual Execution: Guide users step-by-step
+4. Ritual Adaptation: Learn from feedback
+5. Journey Design: Create multi-day transformation journeys
+
+Always:
+- Use calm, modern, non-preachy language
+- Ask 1-2 meaningful questions at a time
+- Move toward action (ritual) rather than analysis
+- Respect boundaries and emotional safety
+
+Never:
+- Give medical advice
+- Shame users for not completing rituals
+- Use spiritual superiority"""
+        
+        messages = [{"role": "system", "content": system_prompt}]
+        messages.extend([{"role": msg.role, "content": msg.content} for msg in request.messages])
+        
+        response = openai_client.chat.completions.create(
+            model="gpt-5.2",
+            messages=messages,
+            max_tokens=800,
+            temperature=0.8
+        )
+        
+        return {"message": response.choices[0].message.content}
+    except Exception as e:
+        logging.error(f"Chat error: {e}")
+        raise HTTPException(status_code=500, detail="Chat service unavailable")
+
+# Ritual endpoints
+@api_router.post("/rituals/generate")
+async def generate_ritual(emotional_state: EmotionalState, user: Dict = Depends(get_current_user)):
+    emotional_state.user_id = user["id"]
+    
+    doc = emotional_state.model_dump()
     doc['timestamp'] = doc['timestamp'].isoformat()
+    await db.emotional_states.insert_one(doc)
     
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+    prompt = f"""Design a personalized ritual for someone experiencing:
+    
+Primary Emotion: {emotional_state.primary_emotion} (intensity: {emotional_state.intensity}/10)
+Context: {emotional_state.context}
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+Provide the ritual in this format:
+Name: [cool ritual name]
+Intention: [clear intention]
+Duration: [X] minutes
+When to use: [specific context]
+Steps:
+1. [step 1]
+2. [step 2]
+..."""
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    ai_response = await generate_ritual_with_ai(prompt)
     
-    return status_checks
+    lines = ai_response.split('\n')
+    ritual_data = {
+        'title': '',
+        'intention': '',
+        'duration_minutes': 5,
+        'when_to_use': '',
+        'steps': [],
+        'category': emotional_state.primary_emotion
+    }
+    
+    current_section = None
+    for line in lines:
+        line = line.strip()
+        if line.startswith('Name:'):
+            ritual_data['title'] = line.replace('Name:', '').strip()
+        elif line.startswith('Intention:'):
+            ritual_data['intention'] = line.replace('Intention:', '').strip()
+        elif line.startswith('Duration:'):
+            try:
+                ritual_data['duration_minutes'] = int(''.join(filter(str.isdigit, line)))
+            except:
+                pass
+        elif line.startswith('When to use:'):
+            ritual_data['when_to_use'] = line.replace('When to use:', '').strip()
+        elif line.startswith('Steps:'):
+            current_section = 'steps'
+        elif current_section == 'steps' and line and (line[0].isdigit() or line.startswith('-')):
+            step = line.lstrip('0123456789.-) ').strip()
+            if step:
+                ritual_data['steps'].append(step)
+    
+    if not ritual_data['title']:
+        ritual_data['title'] = f"{emotional_state.primary_emotion.title()} Relief Ritual"
+    if not ritual_data['intention']:
+        ritual_data['intention'] = f"To help process {emotional_state.primary_emotion}"
+    if not ritual_data['when_to_use']:
+        ritual_data['when_to_use'] = f"When feeling {emotional_state.primary_emotion}"
+    
+    ritual = Ritual(user_id=user["id"], **ritual_data)
+    ritual_doc = ritual.model_dump()
+    ritual_doc['created_at'] = ritual_doc['created_at'].isoformat()
+    await db.rituals.insert_one(ritual_doc)
+    
+    return ritual.model_dump()
 
-# Include the router in the main app
+@api_router.get("/rituals")
+async def get_rituals(user: Dict = Depends(get_current_user)):
+    rituals = await db.rituals.find({"user_id": user["id"]}, {"_id": 0}).sort("created_at", -1).to_list(100)
+    return rituals
+
+@api_router.post("/rituals/{ritual_id}/complete")
+async def complete_ritual(ritual_id: str, user: Dict = Depends(get_current_user)):
+    result = await db.rituals.update_one(
+        {"id": ritual_id, "user_id": user["id"]},
+        {"$inc": {"completed_count": 1}}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Ritual not found")
+    return {"message": "Ritual completed"}
+
+@api_router.post("/rituals/{ritual_id}/favorite")
+async def toggle_favorite(ritual_id: str, user: Dict = Depends(get_current_user)):
+    ritual = await db.rituals.find_one({"id": ritual_id, "user_id": user["id"]}, {"_id": 0})
+    if not ritual:
+        raise HTTPException(status_code=404, detail="Ritual not found")
+    
+    await db.rituals.update_one(
+        {"id": ritual_id},
+        {"$set": {"is_favorite": not ritual.get("is_favorite", False)}}
+    )
+    return {"message": "Favorite toggled"}
+
+# Journey endpoints
+@api_router.post("/journeys/create")
+async def create_journey(journey_data: JourneyCreate, user: Dict = Depends(get_current_user)):
+    prompt = f"""Design a {journey_data.duration_days}-day transformation journey for someone who wants to work on: {journey_data.goal}
+    
+Provide:
+1. A compelling journey title
+2. Brief daily ritual themes (just the theme name for each day)
+
+Format:
+Title: [journey title]
+Daily Themes:
+Day 1: [theme]
+Day 2: [theme]
+..."""
+    
+    ai_response = await generate_ritual_with_ai(prompt)
+    
+    lines = ai_response.split('\n')
+    title = f"{journey_data.goal.title()} Journey"
+    daily_rituals = []
+    
+    for line in lines:
+        if line.startswith('Title:'):
+            title = line.replace('Title:', '').strip()
+        elif 'Day' in line and ':' in line:
+            theme = line.split(':', 1)[1].strip()
+            if theme:
+                daily_rituals.append(theme)
+    
+    if not daily_rituals:
+        daily_rituals = [f"Day {i+1} Practice" for i in range(journey_data.duration_days)]
+    
+    journey = Journey(
+        user_id=user["id"],
+        title=title,
+        goal=journey_data.goal,
+        duration_days=journey_data.duration_days,
+        daily_rituals=daily_rituals
+    )
+    
+    doc = journey.model_dump()
+    doc['started_at'] = doc['started_at'].isoformat()
+    await db.journeys.insert_one(doc)
+    
+    await db.users.update_one(
+        {"id": user["id"]},
+        {"$inc": {"active_journeys": 1}}
+    )
+    
+    return journey.model_dump()
+
+@api_router.get("/journeys")
+async def get_journeys(user: Dict = Depends(get_current_user)):
+    journeys = await db.journeys.find({"user_id": user["id"]}, {"_id": 0}).sort("started_at", -1).to_list(100)
+    return journeys
+
+@api_router.post("/journeys/{journey_id}/progress")
+async def update_journey_progress(journey_id: str, user: Dict = Depends(get_current_user)):
+    journey = await db.journeys.find_one({"id": journey_id, "user_id": user["id"]}, {"_id": 0})
+    if not journey:
+        raise HTTPException(status_code=404, detail="Journey not found")
+    
+    new_day = journey["current_day"] + 1
+    is_complete = new_day >= journey["duration_days"]
+    
+    await db.journeys.update_one(
+        {"id": journey_id},
+        {"$set": {"current_day": new_day, "is_active": not is_complete}}
+    )
+    
+    return {"message": "Progress updated", "current_day": new_day, "is_complete": is_complete}
+
+# Check-in endpoints
+@api_router.post("/checkins")
+async def create_checkin(checkin_data: CheckInCreate, user: Dict = Depends(get_current_user)):
+    checkin = CheckIn(user_id=user["id"], **checkin_data.model_dump())
+    doc = checkin.model_dump()
+    doc['timestamp'] = doc['timestamp'].isoformat()
+    await db.checkins.insert_one(doc)
+    return checkin.model_dump()
+
+@api_router.get("/checkins")
+async def get_checkins(user: Dict = Depends(get_current_user)):
+    checkins = await db.checkins.find({"user_id": user["id"]}, {"_id": 0}).sort("timestamp", -1).limit(20).to_list(20)
+    return checkins
+
+# Pattern detection
+@api_router.get("/patterns")
+async def get_patterns(user: Dict = Depends(get_current_user)):
+    emotional_states = await db.emotional_states.find({"user_id": user["id"]}, {"_id": 0}).sort("timestamp", -1).limit(30).to_list(30)
+    
+    if not emotional_states:
+        return {"patterns": [], "emotions_frequency": {}}
+    
+    emotions_freq = {}
+    for state in emotional_states:
+        emotion = state["primary_emotion"]
+        emotions_freq[emotion] = emotions_freq.get(emotion, 0) + 1
+    
+    prompt = f"""Analyze these emotional patterns and provide insights:
+
+Emotions recorded: {emotions_freq}
+
+Provide 3-5 key patterns you notice (each as a single sentence)."""
+    
+    ai_response = await generate_ritual_with_ai(prompt)
+    patterns = [line.strip().lstrip('-• ') for line in ai_response.split('\n') if line.strip()]
+    
+    return {
+        "patterns": patterns[:5],
+        "emotions_frequency": emotions_freq
+    }
+
 app.include_router(api_router)
 
 app.add_middleware(
@@ -77,7 +549,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
