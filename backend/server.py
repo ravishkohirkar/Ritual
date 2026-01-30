@@ -398,169 +398,147 @@ Never:
             
             return {"message": response.choices[0].message.content}
         else:
-            # Mock response - provides actual rituals
+            # Mock response - ask questions first, then provide rituals
             last_message = request.messages[-1].content.lower()
+            message_count = len([m for m in request.messages if m.role == 'user'])
             
-            # Check if it's a follow-up or initial message
-            message_count = len(request.messages)
-            
-            if "anxious" in last_message or "anxiety" in last_message:
-                response_text = """I hear you. Let me design a ritual for you right now.
+            # First interaction - greet and ask initial question
+            if message_count == 1:
+                if any(word in last_message for word in ["anxious", "anxiety", "worried", "nervous"]):
+                    response_text = """I hear you're feeling anxious. I'm here to help design a ritual that actually works for you.
 
-**Anxiety Reset Ritual**
+Let me ask you a couple of things so I can create something specific:
 
-*Intention:* To calm your nervous system and ground yourself in the present moment  
+1. **Where do you feel this anxiety** in your body? (chest, stomach, throat, all over, or somewhere else?)
+
+2. **How much time** do you have right now for a ritual? (1-2 minutes, 5 minutes, or 10 minutes?)
+
+Share these details and I'll create a personalized anxiety ritual for you."""
+
+                elif any(word in last_message for word in ["stressed", "stress", "overwhelmed", "too much"]):
+                    response_text = """I understand. Stress can feel like carrying a heavy weight. Let's design something to help you release it.
+
+Quick questions:
+
+1. **What's causing the stress?** (work deadlines, relationship issues, health concerns, or multiple things?)
+
+2. **Do you prefer** a calming ritual (breathing/meditation) or an active one (movement/release)?
+
+3. **How long** can you practice? (quick 2-min reset or deeper 10-min practice?)
+
+Once I know this, I'll create your stress release ritual."""
+
+                elif any(word in last_message for word in ["sad", "sadness", "down", "depressed", "low"]):
+                    response_text = """I'm here with you. Sadness needs gentle space, not fixing.
+
+To create the right ritual for you:
+
+1. **Is this sadness** about something specific, or is it a general heaviness?
+
+2. **Do you want** a ritual that helps you feel the sadness safely, or one that gently lifts your mood?
+
+3. **How much energy** do you have? (very low, medium, or okay?)
+
+Tell me, and I'll design something that honors where you are."""
+
+                else:
+                    response_text = """Hey. I'm your AI Ritual Architect. I create personalized rituals for emotional transformation.
+
+I don't give generic advice. I ask specific questions, then design rituals that actually work for YOUR situation.
+
+**What's going on right now? What are you feeling?**
+
+(You can say anything - "I'm anxious", "I feel stuck", "I'm overwhelmed", "I'm sad", whatever's real for you)"""
+
+            # Second interaction - if they answered questions, give ritual
+            elif message_count >= 2:
+                if any(word in last_message for word in ["chest", "stomach", "throat", "body", "minute", "minutes", "time"]):
+                    # They answered questions - give the ritual
+                    response_text = """Perfect. Based on what you shared, here's your personalized ritual:
+
+**🌿 Grounding Anxiety Ritual**
+
+*Intention:* To calm your nervous system and return to the present moment  
 *Duration:* 3-5 minutes  
 *When to use:* Whenever anxiety shows up
 
 **Here's what to do:**
 
-1. **Ground Your Body** (30 seconds)
+**1. Ground Your Body** (30 seconds)
    - Sit or stand comfortably
    - Press your feet firmly into the ground
-   - Feel the surface beneath you
+   - Feel the surface supporting you
 
-2. **The 4-4-6 Breath** (2 minutes)
-   - Breathe in through your nose for 4 counts
-   - Hold gently for 4 counts  
-   - Exhale through your mouth for 6 counts
+**2. The 4-4-6 Breath** (2 minutes)
+   - Breathe IN through your nose for 4 counts
+   - HOLD gently for 4 counts  
+   - Breathe OUT through your mouth for 6 counts (longer exhale = calming)
    - Repeat 5-10 times
 
-3. **Body Scan** (1 minute)
-   - Notice where you feel the anxiety (chest, stomach, throat)
-   - Don't try to change it, just acknowledge it
-   - Say quietly: "This feeling is here, and that's okay"
+**3. Body Awareness** (1 minute)
+   - Notice where the anxiety sits in your body
+   - Don't try to change it, just acknowledge: "This feeling is here"
+   - Breathe into that space
 
-4. **Anchor Statement** (30 seconds)
+**4. Anchor Statement** (30 seconds)
    - Place your hand over your heart
-   - Say: "I am safe right now. This moment is okay."
+   - Say quietly: "I am safe right now. This moment is okay."
 
-Try this and let me know how you feel after. If you need something different, I can adjust it."""
-            
-            elif "stressed" in last_message or "stress" in last_message:
-                response_text = """Let me give you a ritual to release that stress right now.
+---
 
-**Stress Release Flow**
+**Try this ritual and come back to tell me: How did it feel? Did it help?**
 
-*Intention:* To release physical and mental tension  
+Based on your feedback, I can adjust it - make it shorter, longer, or change the approach. That's how we find what works for YOU."""
+
+                elif any(word in last_message for word in ["work", "relationship", "calming", "active", "breathing", "movement"]):
+                    response_text = """Got it. Here's your stress release ritual:
+
+**💫 Stress Release Flow**
+
+*Intention:* To physically and mentally release tension  
 *Duration:* 5 minutes  
-*When to use:* After a stressful event or when tension builds
+*When to use:* When stress builds up in your body
 
 **Steps:**
 
-1. **Physical Release** (2 minutes)
-   - Stand up and shake your arms for 30 seconds
-   - Roll your shoulders back 10 times
+**1. Physical Release** (2 minutes)
+   - Stand up (yes, actually stand)
+   - Shake your arms vigorously for 30 seconds
+   - Roll your shoulders - 10 times backward, 10 times forward
    - Gently roll your neck in circles
-   - Take a big stretch reaching for the ceiling
+   - Take a BIG stretch reaching for the ceiling
 
-2. **Breath Release** (2 minutes)
-   - Take a huge breath in
-   - Hold it for 3 seconds
-   - Let it out with a loud sigh or "ahhhh"
-   - Repeat 5 times (yes, be loud!)
+**2. Breath Release** (2 minutes)
+   - Take a HUGE breath in (fill your lungs completely)
+   - Hold for 3 seconds
+   - Let it out with a loud sigh or "AHHHH" sound
+   - Repeat 5 times (seriously, make noise - it helps!)
 
-3. **Mental Release** (1 minute)
-   - Name 3 things stressing you out
+**3. Mental Release** (1 minute)
+   - Name out loud 3 things stressing you
    - After each one, say: "I release what I cannot control"
-   - Take a final deep breath
+   - Take one final deep breath
 
-This works best when you actually move your body and make noise. It's about physical release, not just thinking about it.
+---
 
-How are you feeling? Want to try this?"""
-            
-            elif "sad" in last_message or "sadness" in last_message or "down" in last_message:
-                response_text = """I'm here with you. Sadness needs space, not fixing. Here's a gentle ritual:
+**This works best when you actually DO IT, not just read it.**
 
-**Soft Landing Ritual**
+Try it right now and tell me - did you feel any shift? Even a small one counts."""
 
-*Intention:* To honor your sadness and soften around it  
-*Duration:* 5 minutes  
+                else:
+                    # Generic follow-up
+                    response_text = """I want to give you a ritual that truly helps, not a generic one.
 
-**Steps:**
+Could you share a bit more?
 
-1. **Create Space** (1 minute)
-   - Find a comfortable spot to sit or lie down
-   - Put your phone away
-   - Take 3 slow, gentle breaths
+- What are you feeling right now?
+- What triggered it (if you know)?
+- How intense is it (1-10)?
 
-2. **Feel It** (2 minutes)
-   - Place both hands on your heart
-   - Let yourself feel the sadness without trying to fix it
-   - If tears come, let them
-   - Breathe softly
+The more specific you are, the more personalized I can make your ritual."""
 
-3. **Gentle Words** (1 minute)
-   - Whisper to yourself: "It's okay to feel this"
-   - "I'm allowed to be sad"
-   - "This won't last forever"
-
-4. **One Small Thing** (1 minute)
-   - Think of one tiny thing that brought you comfort today
-   - It can be as small as a warm drink or a soft blanket
-   - Hold that thought for a moment
-
-Sadness is part of being human. You're not broken for feeling this way.
-
-What do you need right now?"""
-            
-            elif "overwhelm" in last_message or "too much" in last_message:
-                response_text = """When everything feels like too much, we need to get simple and small. Here you go:
-
-**The 1-Minute Reset**
-
-*Intention:* To cut through overwhelm and return to now  
-*Duration:* 1-2 minutes (because that's all you can handle right now)
-
-**Do this:**
-
-1. **Stop Everything** (10 seconds)
-   - Literally pause what you're doing
-   - Close your eyes if you can
-
-2. **The 5-4-3-2-1** (60 seconds)
-   - Name 5 things you can SEE
-   - Name 4 things you can TOUCH
-   - Name 3 things you can HEAR
-   - Name 2 things you can SMELL
-   - Name 1 thing you can TASTE
-
-3. **One Thing Only** (30 seconds)
-   - Ask yourself: "What's the ONLY thing I need to do in the next hour?"
-   - Write it down
-   - Everything else can wait
-
-Overwhelm is your system saying "this is too much at once." So we make it smaller.
-
-What's one thing you can do right now?"""
-            
-            elif "journey" in last_message or "days" in last_message:
-                response_text = """Let's design your transformation journey. Use the Journeys page to create one!
-
-Or tell me:
-- What do you want to transform? (anxiety, confidence, self-worth, focus, etc.)
-- How long? (7, 14, 21, or 30 days)
-
-I'll create a daily ritual plan for you."""
-            
-            elif any(word in last_message for word in ["thank", "thanks", "helped", "better"]):
-                response_text = """I'm glad this helped. That's what rituals are for - small, doable actions that actually shift how you feel.
-
-Remember:
-- You can come back here anytime
-- Save rituals you like to your library
-- It's okay if you skip days - just come back
-
-What else do you need right now?"""
-            
             else:
-                response_text = """Hey there. I'm your AI Ritual Architect.
-
-I don't do generic advice. I design specific rituals for what you're feeling RIGHT NOW.
-
-Tell me: What's going on? What are you feeling?
-
-(You can say things like: "I'm anxious about work", "I feel stressed", "I'm sad", "Everything feels overwhelming", or anything else real)"""
+                response_text = """I'm here to help. What's happening for you right now?"""
             
             return {"message": response_text}
             
