@@ -24,7 +24,7 @@ const Landing = () => {
               </h1>
               
               <p className="text-lg md:text-xl font-sans leading-relaxed text-muted-foreground max-w-lg">
-                Not another productivity app. RitualOS designs meaningful personal rituals that create real transformation in your emotional life.
+                Not another productivity app. Ritual designs meaningful personal rituals that create real transformation in your emotional life.
               </p>
               
               <div className="flex gap-4">
