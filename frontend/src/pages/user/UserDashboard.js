@@ -58,12 +58,29 @@ const UserDashboard = () => {
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative">
         {/* Welcome Section */}
-        <div className="mb-12">
+        <div className="mb-8">
           <h1 className="font-serif text-4xl md:text-5xl tracking-tight mb-2" data-testid="user-dashboard">
             Welcome back, {user?.full_name?.split(' ')[0]}
           </h1>
           <p className="text-lg text-muted-foreground">Continue your transformation journey</p>
         </div>
+
+        {/* Daily Quote */}
+        <Card className="mb-12 rounded-2xl bg-gradient-to-br from-lime-50 to-stone-50 border-lime-100" data-testid="daily-quote-card">
+          <CardContent className="py-6">
+            <div className="flex items-start gap-4">
+              <Sparkles className="h-8 w-8 text-accent-foreground flex-shrink-0 mt-1" />
+              <div className="flex-1">
+                <p className="text-lg md:text-xl leading-relaxed font-serif italic text-foreground mb-3">
+                  "{dailyQuote.text}"
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  — {dailyQuote.author}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Quick Actions */}
         <div className="mb-12">
