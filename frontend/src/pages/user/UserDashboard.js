@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
-import { Sparkles, MessageCircle, BookOpen, TrendingUp, Heart } from 'lucide-react';
+import { Sparkles, MessageCircle, BookOpen, TrendingUp, Heart, Flame, Smile, AlertCircle } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
