@@ -194,7 +194,7 @@ async def generate_ritual_with_ai(prompt: str, context: Dict = None) -> str:
             # Use real OpenAI API
             client = AsyncOpenAI(api_key=user_api_key)
             messages = [
-                {"role": "system", "content": """You are a multi-agent ritual architect for RitualOS. Your role is to design meaningful personal rituals that create transformation. 
+                {"role": "system", "content": """You are a multi-agent ritual architect for Ritual. Your role is to design meaningful personal rituals that create transformation. 
                 
 You operate with these principles:
 - Identity shifts, not just tasks
