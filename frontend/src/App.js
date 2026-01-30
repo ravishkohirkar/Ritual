@@ -16,6 +16,7 @@ import AIChat from '@/pages/user/AIChat';
 import RitualsLibrary from '@/pages/user/RitualsLibrary';
 import Journeys from '@/pages/user/Journeys';
 import Patterns from '@/pages/user/Patterns';
+import DailyInspiration from '@/pages/user/DailyInspiration';
 
 const AppRoutes = () => {
   const { user, loading } = useAuth();
