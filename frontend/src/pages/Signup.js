@@ -21,7 +21,7 @@ const Signup = () => {
     
     try {
       await signup(email, password, fullName);
-      toast.success('Welcome to RitualOS!');
+      toast.success('Welcome to Ritual!');
       navigate('/dashboard');
     } catch (error) {
       toast.error(error.response?.data?.detail || 'Signup failed');
