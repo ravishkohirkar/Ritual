@@ -97,6 +97,30 @@ const AppRoutes = () => {
           </ProtectedRoute>
         }
       />
+      <Route
+        path="/dashboard/streaks"
+        element={
+          <ProtectedRoute>
+            <Streaks />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/dashboard/gratitude"
+        element={
+          <ProtectedRoute>
+            <Gratitude />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/dashboard/emergency"
+        element={
+          <ProtectedRoute>
+            <EmergencyCalm />
+          </ProtectedRoute>
+        }
+      />
 
       {/* Catch all */}
       <Route path="*" element={<Navigate to="/" replace />} />
