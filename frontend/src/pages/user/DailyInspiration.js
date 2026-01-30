@@ -70,12 +70,13 @@ const DailyInspiration = () => {
     const savedDate = localStorage.getItem('dailyContentDate');
     
     if (savedDate !== today) {
-      // New day - get new content
-      const quoteIndex = Math.floor(Math.random() * dailyQuotes.length);
-      const storyIndex = Math.floor(Math.random() * dailyStories.length);
+      // New day - get new content based on day of year
+      const dayOfYear = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 1000 / 60 / 60 / 24);
+      const quoteIndex = dayOfYear % indianQuotes.length;
+      const storyIndex = dayOfYear % indianStories.length;
       
-      const selectedQuote = dailyQuotes[quoteIndex];
-      const selectedStory = dailyStories[storyIndex];
+      const selectedQuote = indianQuotes[quoteIndex];
+      const selectedStory = indianStories[storyIndex];
       
       localStorage.setItem('dailyContentDate', today);
       localStorage.setItem('dailyQuote', JSON.stringify(selectedQuote));
@@ -96,11 +97,6 @@ const DailyInspiration = () => {
   useEffect(() => {
     getDailyContent();
   }, []);
-
-  const handleRefresh = () => {
-    localStorage.removeItem('dailyContentDate');
-    getDailyContent();
-  };
 
   return (
     <div className="min-h-screen bg-[#FAFAF9]">
