@@ -13,6 +13,7 @@ const UserDashboard = () => {
   const [rituals, setRituals] = useState([]);
   const [journeys, setJourneys] = useState([]);
   const [loading, setLoading] = useState(true);
+  const dailyQuote = getDailyQuote();
 
   const API_URL = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
