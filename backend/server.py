@@ -30,7 +30,7 @@ OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY', 'sk-emergent-8DeE52f3d33C35f12
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 security = HTTPBearer()
 
-app = FastAPI(title="RitualOS API")
+app = FastAPI(title="Ritual API")
 api_router = APIRouter(prefix="/api")
 
 # Initialize OpenAI Client with Emergent LLM Key
