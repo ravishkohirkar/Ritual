@@ -11,6 +11,7 @@ import { getDailyQuote } from '@/utils/indianWisdom';
 
 const UserDashboard = () => {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [rituals, setRituals] = useState([]);
   const [journeys, setJourneys] = useState([]);
   const [loading, setLoading] = useState(true);
