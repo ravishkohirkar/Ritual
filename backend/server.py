@@ -131,6 +131,17 @@ class CheckInCreate(BaseModel):
     feeling: str
     feedback: str
 
+class GratitudeEntry(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    gratitude_items: List[str]
+    date: str
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class GratitudeCreate(BaseModel):
+    gratitude_items: List[str]
+
 class Pattern(BaseModel):
     model_config = ConfigDict(extra="ignore")
     user_id: str
