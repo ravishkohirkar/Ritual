@@ -22,7 +22,7 @@ export const Navbar = () => {
         <div className="flex justify-between items-center h-16">
           <Link to="/" className="flex items-center gap-2">
             <Sparkles className="h-6 w-6 text-primary" />
-            <span className="font-serif text-xl font-semibold">RitualOS</span>
+            <span className="font-serif text-xl font-semibold">Ritual</span>
           </Link>
 
           {user && (
