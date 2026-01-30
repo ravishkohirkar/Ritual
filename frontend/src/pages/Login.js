@@ -43,7 +43,7 @@ const Login = () => {
           <div className="text-center space-y-2">
             <Link to="/" className="inline-flex items-center gap-2 mb-4">
               <Sparkles className="h-6 w-6 text-primary" />
-              <span className="font-serif text-xl font-semibold">RitualOS</span>
+              <span className="font-serif text-xl font-semibold">Ritual</span>
             </Link>
             <h1 className="font-serif text-3xl tracking-tight">Welcome back</h1>
             <p className="text-muted-foreground">Continue your transformation</p>
