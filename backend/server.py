@@ -409,9 +409,27 @@ Never:
             
             return {"message": response.choices[0].message.content}
         else:
-            # Mock response - ask questions first, then provide rituals
+            # Mock response - ask questions first, then provide rituals, then give closure
             last_message = request.messages[-1].content.lower()
             message_count = len([m for m in request.messages if m.role == 'user'])
+            
+            # Check if user is giving feedback
+            feedback_keywords = ["helped", "better", "feel good", "worked", "thank", "thanks", "grateful", "feel better", "feeling better", "feel okay", "im good", "i'm good"]
+            is_feedback = any(word in last_message for word in feedback_keywords)
+            
+            # If they're giving positive feedback, give closure
+            if is_feedback and message_count > 2:
+                response_text = """I'm really glad that helped. That's exactly what rituals are for - small, doable actions that shift how you feel.
+
+Remember:
+- This ritual is now in your library - you can come back to it anytime
+- The more you practice it, the more natural it becomes
+- It's okay if you skip days - just come back when you need it
+
+**If you start feeling anxious (or any difficult emotion) again, come back to me. I'm here to help you design rituals for whatever you're experiencing.**
+
+Take care of yourself. 💚"""
+                return {"message": response_text}
             
             # First interaction - greet and ask initial question
             if message_count == 1:
@@ -497,9 +515,7 @@ I don't give generic advice. I ask specific questions, then design rituals that 
 
 ---
 
-**Try this ritual and come back to tell me: How did it feel? Did it help?**
-
-Based on your feedback, I can adjust it - make it shorter, longer, or change the approach. That's how we find what works for YOU."""
+**Try this ritual now and let me know: How did it feel? Did it help?**"""
 
                 elif any(word in last_message for word in ["work", "relationship", "calming", "active", "breathing", "movement"]):
                     response_text = """Got it. Here's your stress release ritual:
@@ -532,9 +548,7 @@ Based on your feedback, I can adjust it - make it shorter, longer, or change the
 
 ---
 
-**This works best when you actually DO IT, not just read it.**
-
-Try it right now and tell me - did you feel any shift? Even a small one counts."""
+**Try this right now. Then come back and tell me - did you feel any shift?**"""
 
                 else:
                     # Generic follow-up
