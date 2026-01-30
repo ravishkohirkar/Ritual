@@ -359,9 +359,15 @@ async def delete_user(user_id: str, admin: Dict = Depends(get_admin_user)):
 # AI Chat endpoint
 @api_router.post("/chat")
 async def chat(request: ChatRequest, user: Dict = Depends(get_current_user)):
+    """AI Chat endpoint - mock responses (user needs to provide OpenAI API key for real AI)"""
     try:
-        system_prompt = """You are the AI Ritual Architect for RitualOS. You design personalized rituals based on user emotional states.
+        user_api_key = os.environ.get('USER_OPENAI_API_KEY')
         
+        if user_api_key and user_api_key != 'your-openai-api-key-here':
+            # Use real OpenAI API
+            client = AsyncOpenAI(api_key=user_api_key)
+            system_prompt = """You are the AI Ritual Architect for RitualOS. You design personalized rituals based on user emotional states.
+            
 Your capabilities:
 1. Pattern Detection: Infer emotional patterns from user inputs
 2. Ritual Design: Create short, meaningful rituals (1-10 min)
@@ -379,18 +385,58 @@ Never:
 - Give medical advice
 - Shame users for not completing rituals
 - Use spiritual superiority"""
-        
-        messages = [{"role": "system", "content": system_prompt}]
-        messages.extend([{"role": msg.role, "content": msg.content} for msg in request.messages])
-        
-        response = await openai_client.chat.completions.create(
-            model="gpt-4o-mini",
-            messages=messages,
-            max_tokens=800,
-            temperature=0.8
-        )
-        
-        return {"message": response.choices[0].message.content}
+            
+            messages = [{"role": "system", "content": system_prompt}]
+            messages.extend([{"role": msg.role, "content": msg.content} for msg in request.messages])
+            
+            response = await client.chat.completions.create(
+                model="gpt-4o-mini",
+                messages=messages,
+                max_tokens=800,
+                temperature=0.8
+            )
+            
+            return {"message": response.choices[0].message.content}
+        else:
+            # Mock response for demo
+            last_message = request.messages[-1].content.lower()
+            
+            if "anxious" in last_message or "anxiety" in last_message:
+                response_text = """I hear you. Anxiety can feel really overwhelming, especially when it shows up unexpectedly.
+
+Let me ask you a couple of questions so I can design something that actually helps:
+
+1. Where do you feel this anxiety in your body? (chest, stomach, throat, all over?)
+2. How much time do you have right now? (1 minute, 5 minutes, or 10 minutes?)
+
+Once you share that, I'll create a ritual specifically for what you're experiencing."""
+            elif "stressed" in last_message or "stress" in last_message:
+                response_text = """Stress is your body's way of saying "this is a lot right now." I get it.
+
+Here's what would help me design the right ritual for you:
+
+1. Is this work stress, relationship stress, or something else?
+2. Do you want something calming, or something that helps you release the tension physically?
+
+Let me know and I'll create something that fits."""
+            elif "journey" in last_message:
+                response_text = """Creating a transformation journey - that's powerful. It takes commitment, but that's exactly what creates lasting change.
+
+Tell me:
+
+1. What specifically do you want to transform? (Like: "I want to stop feeling so anxious all the time" or "I want to feel more confident")
+2. How many days do you want to commit to? (7, 14, 21, or 30 days)
+
+I'll design a journey that actually moves you toward who you want to become."""
+            else:
+                response_text = """Hey there. I'm here to help you design rituals that create real transformation - not just check boxes.
+
+What's going on for you right now? What are you feeling?
+
+(Could be anxiety, stress, overwhelm, sadness, disconnection, or anything else. Just tell me in your own words.)"""
+            
+            return {"message": response_text}
+            
     except Exception as e:
         logging.error(f"Chat error: {e}")
         raise HTTPException(status_code=500, detail="Chat service unavailable")
