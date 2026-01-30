@@ -107,20 +107,10 @@ const DailyInspiration = () => {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="font-serif text-4xl md:text-5xl tracking-tight mb-2" data-testid="daily-inspiration">
-              Daily Inspiration
+              Daily Wisdom
             </h1>
-            <p className="text-lg text-muted-foreground">Your daily dose of wisdom and reflection</p>
+            <p className="text-lg text-muted-foreground">Ancient Indian wisdom for modern transformation</p>
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleRefresh}
-            className="rounded-full"
-            data-testid="refresh-content-btn"
-          >
-            <RefreshCw className="h-4 w-4 mr-2" />
-            New Content
-          </Button>
         </div>
 
         <div className="space-y-8">
