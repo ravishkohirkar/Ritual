@@ -317,8 +317,8 @@ Never:
         messages = [{"role": "system", "content": system_prompt}]
         messages.extend([{"role": msg.role, "content": msg.content} for msg in request.messages])
         
-        response = openai_client.chat.completions.create(
-            model="gpt-5.2",
+        response = await openai_client.chat.completions.create(
+            model="gpt-4o-mini",
             messages=messages,
             max_tokens=800,
             temperature=0.8
