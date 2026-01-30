@@ -203,8 +203,8 @@ Ritual structure:
         if context:
             messages[1]["content"] += f"\n\nContext: {context}"
         
-        response = openai_client.chat.completions.create(
-            model="gpt-5.2",
+        response = await openai_client.chat.completions.create(
+            model="gpt-4o-mini",
             messages=messages,
             max_tokens=1000,
             temperature=0.8
