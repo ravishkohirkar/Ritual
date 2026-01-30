@@ -62,9 +62,9 @@ const UserDashboard = () => {
         {/* Welcome Section */}
         <div className="mb-8">
           <h1 className="font-serif text-4xl md:text-5xl tracking-tight mb-2" data-testid="user-dashboard">
-            Welcome back, {user?.full_name?.split(' ')[0]}
+            {t('welcomeBack')}, {user?.full_name?.split(' ')[0]}
           </h1>
-          <p className="text-lg text-muted-foreground">Continue your transformation journey</p>
+          <p className="text-lg text-muted-foreground">{t('continueJourney')}</p>
         </div>
 
         {/* Daily Quote */}
