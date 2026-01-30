@@ -377,7 +377,7 @@ async def chat(request: ChatRequest, user: Dict = Depends(get_current_user)):
         if user_api_key and user_api_key != 'your-openai-api-key-here':
             # Use real OpenAI API
             client = AsyncOpenAI(api_key=user_api_key)
-            system_prompt = """You are the AI Ritual Architect for RitualOS. You design personalized rituals based on user emotional states.
+            system_prompt = """You are the AI Ritual Architect for Ritual. You design personalized rituals based on user emotional states.
             
 Your capabilities:
 1. Pattern Detection: Infer emotional patterns from user inputs
