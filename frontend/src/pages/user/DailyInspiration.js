@@ -109,7 +109,7 @@ const DailyInspiration = () => {
             <h1 className="font-serif text-4xl md:text-5xl tracking-tight mb-2" data-testid="daily-inspiration">
               Daily Wisdom
             </h1>
-            <p className="text-lg text-muted-foreground">Ancient Indian wisdom for modern transformation</p>
+            <p className="text-lg text-muted-foreground">Timeless wisdom for modern transformation</p>
           </div>
         </div>
 
